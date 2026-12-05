@@ -1,0 +1,94 @@
+{
+  "policy": "OpenPI π0.5 RECAP-style post-training",
+  "exit_code": 0,
+  "panel_sha256": "61ae535839f548e108fb83ece6aa29c06aacebca4cf8399679398b4282eb72a4",
+  "protocol": {
+    "max_steps": 650,
+    "wait_steps": 0,
+    "replan_steps": 20
+  },
+  "metrics": {
+    "episodes": 24,
+    "successes": 0,
+    "skipped_episodes": 0,
+    "success_rate": 0,
+    "reached_placement_prefix": [
+      1,
+      0,
+      0
+    ],
+    "success_median_steps": null,
+    "terminations": {
+      "step_limit": 19,
+      "order_violation": 5
+    },
+    "mean_steps": 532.6666666666666,
+    "failure_stages": {
+      "grasp": 16,
+      "out_of_order_grasp": 5,
+      "release": 2,
+      "lift": 1
+    },
+    "verified_video_hashes": 24,
+    "verified_telemetry_archives": 24
+  },
+  "training": {
+    "training_steps": 1000,
+    "feature_frames": 58281,
+    "value_validation_mae": 76.24786883831658,
+    "value_validation_spearman": 0.9345203001136945,
+    "advantage_positive_frames": 23312,
+    "advantage_negative_frames": 34969,
+    "autonomous_episodes": 60,
+    "autonomous_successes": 0,
+    "autonomous_control_steps": 27900,
+    "demonstrations": 60,
+    "mixture_frames": 58281,
+    "intervention_frames": 0,
+    "policy_configuration": {
+      "batch_size": 8,
+      "seed": 42,
+      "dropout": 0.3
+    },
+    "advantage_configuration": {
+      "gamma": 1,
+      "lookahead": 50,
+      "failure_penalty": 650,
+      "positive_fraction": 0.4
+    },
+    "advantage_labels_by_source_and_outcome": {
+      "demo_success": {
+        "episodes": 60,
+        "positive": 12063,
+        "negative": 18318
+      },
+      "demo_failure": {
+        "episodes": 0,
+        "positive": 0,
+        "negative": 0
+      },
+      "autonomous_success": {
+        "episodes": 0,
+        "positive": 0,
+        "negative": 0
+      },
+      "autonomous_failure": {
+        "episodes": 60,
+        "positive": 11249,
+        "negative": 16651
+      }
+    },
+    "value_configuration": {
+      "value_bins": 201,
+      "train_frames": 46621,
+      "validation_frames": 11660,
+      "optimizer_steps": 1830,
+      "return_min": -1299,
+      "return_max": 0,
+      "validation_outside_train_support_frames": 0
+    },
+    "value_checkpoint_reload_verified": true,
+    "policy_checkpoint_reload_verified": true,
+    "params_manifest_sha256": "4c616bf135476e7e22a14a5cf835d886670b5be2597bd4e076e37a5bad6e3535"
+  }
+}
