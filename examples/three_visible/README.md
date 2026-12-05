@@ -4,7 +4,7 @@ This example defines a custom LIBERO tabletop task for comparing an OpenPI π₀
 
 ## Current evidence
 
-The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. Camera visibility on the training and held-out panels, learned-policy rollouts, and the performance of either post-training method are still pending integration validation. No learned-policy result is reported here.
+The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. The fixed 24-case held-out panel passed expert replay in all 24 cases. Native agentview segmentation showed all three targets in each case, with at least 167 pixels per target in MuJoCo 3.3.1 and Robosuite 1.4.0. Training-panel visibility and learned-policy rollouts remain pending. No learned-policy result is reported here.
 
 ## Task and evaluation
 
@@ -78,7 +78,7 @@ Each new output directory contains `results/rollout/summary.json`, `episodes.jso
 
 For RECAP, collect training experience with the shared SFT policy. Run `pack_recap_experience.py` with `--demo-raw`, `--rollout-raw`, and `--output` to produce a mixed LeRobot dataset and `frames.npz`. Run `recap_targets.py returns` on the frame index, extract one pooled feature per frame with `extract_three_visible_features.py --mode pooled`, fit `recap_value.py train`, and use its frame-keyed values with `recap_targets.py label`. Run `train_recap_policy.py <config> preflight`, `train`, and `verify` in the OpenPI environment. Serve `train_recap_policy:make_policy` with the matching policy configuration and evaluate it with the shared rollout command.
 
-For RLT, collect demonstration prefix features with `extract_three_visible_features.py --mode tokens` and pass the stored feature shards to `train_rlt_token.py train --input <shard> --output <token-checkpoint>`. Repeat `--input` for each shard. Launch `openpi_feature_service.py` with the common SFT policy config. `run_rlt_online.py train` takes the feature-service URL, token checkpoint, fresh training panel, and a separate evaluation panel. The `eval` command loads a learner checkpoint and runs the same tabletop metrics. Report the exact feature/token checkpoint, warm-up budget, reward mode, and number of executed control steps alongside the results.
+For RLT, set `RLINF_PATH` to a checkout of RLinf v0.4 at `2348ece3df113874671478be1360ae3115b346e3`. The trainer loads its standalone tokenizer directly and supports a PyTorch TD3 learner without the distributed RLinf scheduler. Collect demonstration prefix features with `extract_three_visible_features.py --mode tokens` and pass the stored feature shards to `train_rlt_token.py train --input <shard> --output <token-checkpoint>`. Repeat `--input` for each shard. Launch `openpi_feature_service.py` with the common SFT policy config. `run_rlt_online.py train` takes the feature-service URL, token checkpoint, fresh training panel, and a separate evaluation panel. The `eval` command loads a learner checkpoint and runs the same tabletop metrics. Report the exact feature/token checkpoint, warm-up budget, reward mode, and number of executed control steps alongside the results.
 
 ## Source and asset boundaries
 
@@ -91,4 +91,4 @@ The task-specific Python and BDDL sources are required to recreate the scene eve
 | Rollout and HTTP transport | `eval_libero_object.py`, `policy_http.py`, `evaluate_tabletop.py`, `tabletop_scene.py` |
 | OpenPI training and policy loading | `train_openpi.py`, `openpi_policy.py` |
 
-Use upstream assets and checkpoints under their respective licenses. Generate the demonstrations, policy trajectories, media, and weights locally. Record exact dependency revisions, configuration and panel hashes, and checkpoint load results with each experiment. The reference workflow still needs a rendered panel audit, verification of the trained baseline and its raw experience, and end-to-end RECAP and RLT checkpoint loads and held-out evaluations.
+Use upstream assets and checkpoints under their respective licenses. Generate the demonstrations, policy trajectories, media, and weights locally. Record exact dependency revisions, configuration and panel hashes, and checkpoint load results with each experiment. Verification of the trained baseline and its raw experience, and end-to-end RECAP and RLT checkpoint loads and held-out evaluations, are pending.

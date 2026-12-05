@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from rlt_learner import _save_checkpoint, build_token_transformer
+from rlt_learner import _save_checkpoint, build_token_transformer, load_rlt_token_source
 
 
 @dataclass(frozen=True)
@@ -169,13 +169,11 @@ def train_token(paths, output, config: TokenConfig, *, epochs=3, batch_size=4,
 
 def load_token_encoder(path, *, device="cpu") -> torch.nn.Module:
     """Load only the feature readout into the rollout process."""
-    from rlinf.models.embodiment.modules.rlt_token_transformer import RLTTokenEncoder
-
     with Path(path).open("rb") as stream:
         checkpoint = torch.load(stream, map_location="cpu", weights_only=True)
     if checkpoint["format"] != "rlinf-rlt-token-v1":
         raise ValueError(f"Unexpected RLT token format {checkpoint['format']}")
-    encoder = RLTTokenEncoder(**asdict(TokenConfig(**checkpoint["config"])))
+    encoder = load_rlt_token_source().RLTTokenEncoder(**asdict(TokenConfig(**checkpoint["config"])))
     encoder.load_state_dict({
         key[len("encoder."):]: value for key, value in checkpoint["state_dict"].items()
         if key.startswith("encoder.")

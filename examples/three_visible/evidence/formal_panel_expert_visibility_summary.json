@@ -1,0 +1,12 @@
+{
+  "panel_sha256": "61ae535839f548e108fb83ece6aa29c06aacebca4cf8399679398b4282eb72a4",
+  "trials": 24,
+  "expert_passes": 24,
+  "visibility_passes": 24,
+  "visibility_method": "native_geom_segmentation",
+  "camera": "agentview",
+  "minimum_target_pixels": 167,
+  "visibility_threshold_pixels": 32,
+  "mujoco_version": "3.3.1",
+  "robosuite_version": "1.4.0"
+}

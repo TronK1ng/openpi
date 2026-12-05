@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import asdict, dataclass
+from importlib.util import module_from_spec, spec_from_file_location
 from math import isfinite
 import os
 from pathlib import Path
@@ -21,13 +22,27 @@ from torch import nn
 from torch.nn import functional as F
 
 
+def load_rlt_token_source():
+    """Load the pinned Torch module without importing RLinf's scheduler package."""
+    checkout = os.environ.get("RLINF_PATH")
+    if not checkout:
+        raise ValueError("Set RLINF_PATH to the pinned RLinf source checkout")
+    source = (Path(checkout) / "rlinf/models/embodiment/modules/rlt_token_transformer.py").resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"RLinf token transformer source is missing: {source}")
+    spec = spec_from_file_location("nas_rlt_token_transformer", source)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load the RLinf token transformer from {source}")
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def build_token_transformer(
     *, input_dim=2048, embed_dim=512, prefix_seq_len=1024, **kwargs
 ) -> nn.Module:
     """Build RLinf's masked, causal-reconstruction Stage 1 module."""
-    from rlinf.models.embodiment.modules.rlt_token_transformer import RLTTokenTransformer
-
-    return RLTTokenTransformer(
+    return load_rlt_token_source().RLTTokenTransformer(
         input_dim=input_dim, embed_dim=embed_dim, prefix_seq_len=prefix_seq_len, **kwargs
     )
 
@@ -130,20 +145,16 @@ def _networks(config, backend):
         raise ValueError(f"Unknown RLT network backend {backend!r}")
     state_dim = config.z_dim + config.proprio_dim
     chunk_dim = config.chunk_len * config.action_dim
-    if backend != "torch":
-        try:
-            from rlinf.models.embodiment.mlp_policy.rlt_td3_mlp_policy import (
-                DirectGaussianActor, TwinQCritic,
-            )
-        except ModuleNotFoundError as error:
-            if backend == "rlinf" or error.name != "rlinf":
-                raise
-        else:
-            actor = DirectGaussianActor(state_dim, chunk_dim, config.hidden_dim, config.hidden_layers)
-            critic = TwinQCritic(state_dim, chunk_dim, config.hidden_dim, config.hidden_layers)
-            # Use the upstream mean network. The learner owns a checkpointed RNG
-            # for exploration, target smoothing, and the reference input mask.
-            return actor.mlp, critic, "rlinf"
+    if backend == "rlinf":
+        from rlinf.models.embodiment.mlp_policy.rlt_td3_mlp_policy import (
+            DirectGaussianActor, TwinQCritic,
+        )
+
+        actor = DirectGaussianActor(state_dim, chunk_dim, config.hidden_dim, config.hidden_layers)
+        critic = TwinQCritic(state_dim, chunk_dim, config.hidden_dim, config.hidden_layers)
+        # Use the upstream mean network. The learner owns a checkpointed RNG
+        # for exploration, target smoothing, and the reference input mask.
+        return actor.mlp, critic, "rlinf"
     dim_in = state_dim + chunk_dim
     return _mlp(dim_in, chunk_dim, config), _TwinCritic(dim_in, config), "torch"
 
@@ -170,7 +181,7 @@ def _save_checkpoint(state, path):
 
 
 class RLTLearner:
-    def __init__(self, config: RLTConfig, *, device="cpu", seed=0, backend="auto"):
+    def __init__(self, config: RLTConfig, *, device="cpu", seed=0, backend="torch"):
         self.config = config
         self.device = torch.device(device)
         self.action_shape = (config.chunk_len, config.action_dim)

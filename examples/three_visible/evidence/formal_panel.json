@@ -1,0 +1,218 @@
+[
+  {
+    "trial_index": 0,
+    "seed": 8240000,
+    "order": [
+      "alphabet_soup",
+      "chocolate_pudding",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 1,
+    "seed": 8240001,
+    "order": [
+      "alphabet_soup",
+      "cream_cheese",
+      "chocolate_pudding"
+    ]
+  },
+  {
+    "trial_index": 2,
+    "seed": 8240002,
+    "order": [
+      "butter",
+      "alphabet_soup",
+      "cream_cheese"
+    ]
+  },
+  {
+    "trial_index": 3,
+    "seed": 8240003,
+    "order": [
+      "cream_cheese",
+      "tomato_sauce",
+      "chocolate_pudding"
+    ]
+  },
+  {
+    "trial_index": 4,
+    "seed": 8240004,
+    "order": [
+      "chocolate_pudding",
+      "butter",
+      "tomato_sauce"
+    ]
+  },
+  {
+    "trial_index": 5,
+    "seed": 8240005,
+    "order": [
+      "cream_cheese",
+      "alphabet_soup",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 6,
+    "seed": 8240006,
+    "order": [
+      "butter",
+      "tomato_sauce",
+      "alphabet_soup"
+    ]
+  },
+  {
+    "trial_index": 7,
+    "seed": 8240007,
+    "order": [
+      "butter",
+      "chocolate_pudding",
+      "alphabet_soup"
+    ]
+  },
+  {
+    "trial_index": 8,
+    "seed": 8240008,
+    "order": [
+      "chocolate_pudding",
+      "cream_cheese",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 9,
+    "seed": 8240009,
+    "order": [
+      "chocolate_pudding",
+      "cream_cheese",
+      "alphabet_soup"
+    ]
+  },
+  {
+    "trial_index": 10,
+    "seed": 8240010,
+    "order": [
+      "cream_cheese",
+      "butter",
+      "alphabet_soup"
+    ]
+  },
+  {
+    "trial_index": 11,
+    "seed": 8240011,
+    "order": [
+      "chocolate_pudding",
+      "alphabet_soup",
+      "tomato_sauce"
+    ]
+  },
+  {
+    "trial_index": 12,
+    "seed": 8240012,
+    "order": [
+      "alphabet_soup",
+      "cream_cheese",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 13,
+    "seed": 8240013,
+    "order": [
+      "alphabet_soup",
+      "chocolate_pudding",
+      "cream_cheese"
+    ]
+  },
+  {
+    "trial_index": 14,
+    "seed": 8240014,
+    "order": [
+      "butter",
+      "tomato_sauce",
+      "chocolate_pudding"
+    ]
+  },
+  {
+    "trial_index": 15,
+    "seed": 8240015,
+    "order": [
+      "alphabet_soup",
+      "tomato_sauce",
+      "chocolate_pudding"
+    ]
+  },
+  {
+    "trial_index": 16,
+    "seed": 8240016,
+    "order": [
+      "cream_cheese",
+      "alphabet_soup",
+      "chocolate_pudding"
+    ]
+  },
+  {
+    "trial_index": 17,
+    "seed": 8240017,
+    "order": [
+      "cream_cheese",
+      "tomato_sauce",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 18,
+    "seed": 8240018,
+    "order": [
+      "tomato_sauce",
+      "alphabet_soup",
+      "cream_cheese"
+    ]
+  },
+  {
+    "trial_index": 19,
+    "seed": 8240019,
+    "order": [
+      "butter",
+      "cream_cheese",
+      "tomato_sauce"
+    ]
+  },
+  {
+    "trial_index": 20,
+    "seed": 8240020,
+    "order": [
+      "cream_cheese",
+      "chocolate_pudding",
+      "alphabet_soup"
+    ]
+  },
+  {
+    "trial_index": 21,
+    "seed": 8240021,
+    "order": [
+      "tomato_sauce",
+      "alphabet_soup",
+      "butter"
+    ]
+  },
+  {
+    "trial_index": 22,
+    "seed": 8240022,
+    "order": [
+      "chocolate_pudding",
+      "cream_cheese",
+      "tomato_sauce"
+    ]
+  },
+  {
+    "trial_index": 23,
+    "seed": 8240023,
+    "order": [
+      "butter",
+      "cream_cheese",
+      "alphabet_soup"
+    ]
+  }
+]
