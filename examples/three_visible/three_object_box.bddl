@@ -1,0 +1,28 @@
+(define (problem LIBERO_Three_Object_Box)
+  (:domain robosuite)
+  (:language Put three objects into the same box in the specified order)
+  (:regions
+    (soup_region (:target main_table) (:ranges ((-0.20 -0.31 -0.18 -0.29))))
+    (butter_region (:target main_table) (:ranges ((-0.10 -0.31 -0.08 -0.29))))
+    (pudding_region (:target main_table) (:ranges ((0.02 -0.31 0.04 -0.29))))
+    (cheese_region (:target main_table) (:ranges ((0.14 -0.31 0.16 -0.29))))
+    (tomato_region (:target main_table) (:ranges ((0.26 -0.31 0.28 -0.29))))
+  )
+  (:fixtures main_table - table)
+  (:objects
+    alphabet_soup - alphabet_soup
+    butter - butter
+    chocolate_pudding - chocolate_pudding
+    cream_cheese - cream_cheese
+    tomato_sauce - tomato_sauce
+  )
+  (:obj_of_interest alphabet_soup butter chocolate_pudding cream_cheese tomato_sauce)
+  (:init
+    (On alphabet_soup main_table_soup_region)
+    (On butter main_table_butter_region)
+    (On chocolate_pudding main_table_pudding_region)
+    (On cream_cheese main_table_cheese_region)
+    (On tomato_sauce main_table_tomato_region)
+  )
+  (:goal (And (On alphabet_soup main_table_soup_region)))
+)

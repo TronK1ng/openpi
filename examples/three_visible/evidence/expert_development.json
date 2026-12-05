@@ -1,0 +1,50 @@
+{
+  "kind": "headless_cpu_scripted_expert",
+  "split": "development",
+  "episode_count": 8,
+  "success_count": 8,
+  "skipped_count": 0,
+  "step_budget": 650,
+  "episodes": [
+    {
+      "seed": 8140000,
+      "steps": 497,
+      "success": true
+    },
+    {
+      "seed": 8140001,
+      "steps": 514,
+      "success": true
+    },
+    {
+      "seed": 8140002,
+      "steps": 487,
+      "success": true
+    },
+    {
+      "seed": 8140003,
+      "steps": 495,
+      "success": true
+    },
+    {
+      "seed": 8140004,
+      "steps": 527,
+      "success": true
+    },
+    {
+      "seed": 8140005,
+      "steps": 518,
+      "success": true
+    },
+    {
+      "seed": 8140006,
+      "steps": 505,
+      "success": true
+    },
+    {
+      "seed": 8140007,
+      "steps": 516,
+      "success": true
+    }
+  ]
+}
