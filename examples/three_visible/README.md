@@ -10,7 +10,11 @@ A separate RLT integration run trained the RL token on two real expert observati
 
 A RECAP development run fit and reloaded a value head on 1,125 real frames from two demonstrations and two autonomous failure rollouts. Its advantage labels and policy preflight passed. An abstract OpenPI initialization and the frozen checkpoint matched all 71 parameter paths, shapes, and dtypes, including 20 LoRA leaves. Four RECAP LoRA optimizer steps completed using these labels. The saved optimizer counters confirmed all four updates. After reloading the new checkpoint, the positive-conditioned policy returned finite `20 × 7` native actions and ran a separate 40-step development rollout.
 
-The formal SFT, RECAP, and RLT scores remain pending.
+## Formal held-out evaluation
+
+The π₀.₅ SFT policy completed all 24 held-out trials with zero complete three-object sequences. Two trials settled the first object, seven ended with an order violation, and seventeen reached the 650-step limit. The evaluation matched all 24 video hashes and telemetry archives. [Audited SFT summary](evidence/formal_sft_summary.json)
+
+The formal RECAP and RLT runs are in progress.
 
 ## Task and evaluation
 
