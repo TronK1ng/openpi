@@ -4,7 +4,7 @@ This example defines a custom LIBERO tabletop task for comparing an OpenPI π₀
 
 ## Current evidence
 
-The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. The fixed 24-case held-out panel passed expert replay in all 24 cases. Native agentview segmentation showed all three targets in each case, with at least 167 pixels per target in MuJoCo 3.3.1 and Robosuite 1.4.0. A saved intermediate π₀.₅ SFT checkpoint loaded successfully on an RTX 4090 and completed a 40-step development rollout with two policy calls. The formal SFT, RECAP, and RLT scores remain pending.
+The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. The fixed 24-case held-out panel passed expert replay in all 24 cases. Native agentview segmentation showed all three targets in each case, with at least 167 pixels per target in MuJoCo 3.3.1 and Robosuite 1.4.0. A saved intermediate π₀.₅ SFT checkpoint loaded successfully on an RTX 4090 and completed a 40-step development rollout with two policy calls. A separate RLT integration run trained the RL token on two real expert observations, updated the actor on live simulator experience, reloaded the learner, and completed a short paired rollout. A RECAP development run fit and reloaded a value head on 1,125 real frames from two demonstrations and two autonomous failure rollouts. Its advantage labels and policy preflight passed. The formal SFT, RECAP, and RLT scores remain pending.
 
 ## Task and evaluation
 
