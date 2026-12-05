@@ -14,7 +14,9 @@ A RECAP development run fit and reloaded a value head on 1,125 real frames from 
 
 The π₀.₅ SFT policy completed all 24 held-out trials with zero complete three-object sequences. Two trials settled the first object, seven ended with an order violation, and seventeen reached the 650-step limit. The evaluation matched all 24 video hashes and telemetry archives. [Audited SFT summary](evidence/formal_sft_summary.json)
 
-The formal RECAP and RLT runs are in progress. The RECAP value checkpoint reloaded successfully after 1,830 updates. Its 58,281 mixed frames have 23,312 positive labels and 34,969 negative labels. RLT fitted its token on 1,800 real demonstration prefixes, and an online actor optimizer step sampled actor-generated replay. [Verified post-training inputs](evidence/formal_posttraining_inputs.json)
+The formal RECAP policy completed all 24 held-out trials with 0 complete sequences. 1 trial settled the first object, 5 ended with an order violation, and 19 reached the 650-step limit. All 24 video hashes and telemetry archives matched. [Audited RECAP summary](evidence/formal_recap_summary.json)
+
+The formal RLT run is in progress. The RECAP value checkpoint reloaded successfully after 1,830 updates. Its 58,281 mixed frames have 23,312 positive labels and 34,969 negative labels. RLT fitted its token on 1,800 real demonstration prefixes, and an online actor optimizer step sampled actor-generated replay. [Verified post-training inputs](evidence/formal_posttraining_inputs.json)
 
 The recorded run uses 60 autonomous RECAP episodes and 60 demonstrations, followed by 1,000 LoRA updates with batch size 8 and condition dropout 0.3. RLT uses a 60-frame prefix stride, three token epochs, and 160 online training episodes. It runs the PyTorch backend with two frozen-policy warm-up episodes, 100 warm-up updates, batch size 16, and five updates per executed online action chunk. The evidence file gives the effective settings and the separate reset seed ranges.
 
