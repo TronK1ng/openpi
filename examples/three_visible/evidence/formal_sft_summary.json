@@ -1,0 +1,52 @@
+{
+  "policy": "OpenPI π0.5 SFT",
+  "initialization": "pi05_droid",
+  "training": {
+    "demonstrations": 200,
+    "updates": 2000,
+    "batch_size": 8
+  },
+  "checkpoint": {
+    "params_manifest_sha256": "44b945a8536f4d7ef1ea5d2689174ce8279a1b3bcbbb42e6c8a6de672baec901",
+    "normalization_sha256": "6802e5f6cfa9b8ebcc40a55f2c6f48a6510372f78b69fa0a69c5ae76af73c40f"
+  },
+  "panel_sha256": "61ae535839f548e108fb83ece6aa29c06aacebca4cf8399679398b4282eb72a4",
+  "protocol": {
+    "max_steps": 650,
+    "wait_steps": 0,
+    "replan_steps": 20
+  },
+  "exit_code": 0,
+  "metrics": {
+    "episodes": 24,
+    "successes": 0,
+    "success_rate": 0,
+    "reached_placement_prefix": [
+      2,
+      0,
+      0
+    ],
+    "success_median_steps": null,
+    "terminations": {
+      "step_limit": 17,
+      "order_violation": 7
+    },
+    "mean_steps": 501.5
+  },
+  "failure_stages": {
+    "grasp": 15,
+    "out_of_order_grasp": 7,
+    "lift": 2
+  },
+  "grasp_count": {
+    "nonzero_episodes": 4,
+    "sum": 4
+  },
+  "lift_count": {
+    "nonzero_episodes": 2,
+    "sum": 2
+  },
+  "total_simulator_steps": 12036,
+  "verified_video_hashes": 24,
+  "verified_telemetry_archives": 24
+}
