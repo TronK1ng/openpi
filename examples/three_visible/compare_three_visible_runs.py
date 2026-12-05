@@ -44,6 +44,57 @@ def arm_metrics(rows):
             'mean_steps': sum(row['steps'] for row in rows)/len(rows)}
 
 
+def _interaction_counts(rows):
+    return {'episodes': len(rows), 'steps': sum(row['steps'] for row in rows)}
+
+
+def summarize_training_interactions(recap, rlt):
+    for name, rows in (('RECAP', recap), ('RLT', rlt)):
+        if not rows or len({row['seed'] for row in rows}) != len(rows):
+            raise ValueError(f'{name} training ledger must have nonempty, unique reset seeds')
+        if any(row['trial_index'] != index or type(row['steps']) is not int or not 1 <= row['steps'] <= 650
+               for index, row in enumerate(rows)):
+            raise ValueError(f'{name} training ledger has invalid episode indices or executed ticks')
+    warmup = [row for row in rlt if row.get('source') == 'base']
+    online = [row for row in rlt if row.get('source') == 'actor']
+    if not warmup or not online or warmup + online != rlt:
+        raise ValueError('RLT training ledger must contain base warmup followed by online actor episodes')
+    recap_counts, rlt_counts = _interaction_counts(recap), _interaction_counts(rlt)
+    return {
+        'recap': {**recap_counts, 'by_phase': {'frozen_sft_collection': recap_counts}},
+        'rlt': {**rlt_counts, 'by_phase': {
+            'base_warmup': _interaction_counts(warmup), 'online_actor': _interaction_counts(online),
+        }},
+        'equal_episode_and_step_counts': recap_counts == rlt_counts,
+        'interpretation': (
+            'Counts include executed native simulator ticks from post-training experience, including failures '
+            'and RLT base-policy warmup. Demonstrations, held-out trials and offline optimizer updates are '
+            'excluded. Held-out scores compare the resulting policies at their observed training budgets.'
+        ),
+    }
+
+
+def read_training_interactions(recap_experience, rlt_online):
+    recap_dir = recap_experience / 'results/rollout'
+    rlt_dir = rlt_online / 'results/rollout'
+    recap_path, rlt_path = recap_dir / 'episodes.jsonl', rlt_dir / 'episodes.jsonl'
+    recap, rlt = ([json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+                  for path in (recap_path, rlt_path))
+    details = summarize_training_interactions(recap, rlt)
+    recap_summary = json.loads((recap_dir / 'summary.json').read_text(encoding='utf-8'))
+    if (recap_summary['requested_episodes'] != len(recap) or recap_summary['completed_episodes'] != len(recap)
+            or recap_summary['training_episode_count'] != len(recap) or recap_summary['skipped_episodes']):
+        raise ValueError(f'RECAP training ledger coverage disagrees with its summary at {recap_dir}')
+    rlt_summary = json.loads((rlt_online / 'results/training_summary.json').read_text(encoding='utf-8'))
+    rlt_phases = details['rlt']['by_phase']
+    if (rlt_summary['base_episodes'] != rlt_phases['base_warmup']['episodes']
+            or rlt_summary['actor_episodes'] != rlt_phases['online_actor']['episodes']):
+        raise ValueError(f'RLT training ledger coverage disagrees with its summary at {rlt_dir}')
+    details['recap']['source'] = str(recap_path)
+    details['rlt']['source'] = str(rlt_path)
+    return details
+
+
 def compare_pairs(reference, policy):
     paired = list(zip(reference, policy, strict=True))
     if any(base['initial_geometry'] != other['initial_geometry'] for base, other in paired):
@@ -52,16 +103,20 @@ def compare_pairs(reference, policy):
     gained, lost = discordant[False, True], discordant[True, False]
     n = gained + lost
     p_exact = min(1, 2*sum(comb(n, k) for k in range(min(gained, lost)+1))/2**n) if n else 1.0
+    matching_hashes = sum(row['initial_observation_sha256'] == other['initial_observation_sha256']
+                          for row, other in paired)
     return {'gained_successes': gained, 'lost_successes': lost,
             'success_rate_difference_pp': 100*(gained-lost)/len(paired), 'mcnemar_exact_p': p_exact,
-            'same_initial_observation_hashes': sum(
-                row['initial_observation_sha256'] == other['initial_observation_sha256'] for row, other in paired)}
+            'paired_episodes': len(paired), 'same_initial_observation_hashes': matching_hashes,
+            'pairing_basis': 'initial_geometry_and_observation' if matching_hashes == len(paired) else 'initial_geometry'}
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ('panel', 'sft', 'recap', 'rlt-reference', 'rlt', 'output'):
         p.add_argument(f'--{name}', type=Path, required=True)
+    p.add_argument('--recap-experience', type=Path, help='RECAP collection dir (default: sibling of --recap evaluation)')
+    p.add_argument('--rlt-online', type=Path, help='RLT online run dir (default: grandparent of --rlt actor evaluation)')
     args = p.parse_args()
     panel = args.panel.read_bytes()
     digest = sha256(panel).hexdigest()
@@ -76,14 +131,18 @@ def main():
     metrics = {name: arm_metrics(rows) | {'checkpoint': summary['checkpoint']} for name, (rows, summary) in evaluations.items()}
     comparisons = {f'{candidate}_vs_{reference}': compare_pairs(evaluations[reference][0], evaluations[candidate][0])
                    for candidate, reference in (('recap', 'sft'), ('rlt', 'sft'), ('rlt', 'rlt_reference'))}
+    training = read_training_interactions(args.recap_experience or args.recap.parent / 'experience',
+                                          args.rlt_online or args.rlt.parents[1])
     episodes = [dict(trial) | {name: {key: evaluations[name][0][index][key] for key in (
-        'success', 'steps', 'settled_count', 'termination')} for name in paths} for index, trial in enumerate(trials)]
+        'success', 'steps', 'settled_count', 'termination', 'initial_observation_sha256')}
+        for name in paths} for index, trial in enumerate(trials)]
     result = {'panel_sha256': digest, 'protocol': protocol, 'metrics': metrics, 'comparisons': comparisons,
-              'episodes': episodes}
+              'training_interactions': training, 'episodes': episodes}
     with args.output.open('x', encoding='utf-8') as stream:
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write('\n')
-    print(json.dumps({'metrics': metrics, 'comparisons': comparisons}, allow_nan=False), flush=True)
+    print(json.dumps({'metrics': metrics, 'comparisons': comparisons, 'training_interactions': training},
+                     allow_nan=False), flush=True)
 
 
 if __name__ == '__main__':
