@@ -4,7 +4,7 @@ This example defines a custom LIBERO tabletop task for comparing an OpenPI π₀
 
 ## Current evidence
 
-The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. The fixed 24-case held-out panel passed expert replay in all 24 cases. Native agentview segmentation showed all three targets in each case, with at least 167 pixels per target in MuJoCo 3.3.1 and Robosuite 1.4.0. Training-panel visibility and learned-policy rollouts remain pending. No learned-policy result is reported here.
+The scripted expert completed **8 of 8** headless CPU development trials in **487–527 control steps**. This check exercises the placement order and full success predicate within the 650-step budget. The fixed 24-case held-out panel passed expert replay in all 24 cases. Native agentview segmentation showed all three targets in each case, with at least 167 pixels per target in MuJoCo 3.3.1 and Robosuite 1.4.0. A saved intermediate π₀.₅ SFT checkpoint loaded successfully on an RTX 4090 and completed a 40-step development rollout with two policy calls. The formal SFT, RECAP, and RLT scores remain pending.
 
 ## Task and evaluation
 
@@ -14,7 +14,7 @@ The Franka Panda simulation runs at **20 Hz**, with at most **650 low-level step
 
 The scene checks physical events in order for each object. A valid grasp requires simultaneous contact with both fingers. A valid lift requires maintained two-finger contact and at least 3 cm of lift for three steps. The object then has to be released over the box and stably rest inside it for six steps before the next object can be handled. Premature grasp or stable placement of a later object ends the trial as an order violation. An object leaving the box after placement ends the trial as an escape. Full success requires all three grasp, lift, release, and settle sequences to occur in order, with every object retained and stable at least 42 steps after the last release. The remaining episodes end at the step limit. The evaluator records intermediate events and retains failed trials in the denominator.
 
-Training, development, and final evaluation use disjoint seed ranges. Use one fixed held-out panel across the learned policies. Keep its scenes out of the demonstrations, experience collection, and hyperparameter selection. Report full task success and per-stage counts, actual interaction steps and policy queries, training seed, and compute use. RECAP collects experience in batches and optimizes offline between batches. RLT updates from its online replay. Compare the methods at matched environment interaction budgets while recording earlier demonstrations and logged experience separately.
+Training, development, and final evaluation use disjoint seed ranges. Use one fixed held-out panel across the learned policies. Keep its scenes out of the demonstrations, experience collection, and hyperparameter selection. Report full task success and per-stage counts, actual interaction steps and policy queries, training seed, and compute use. RECAP collects experience in batches and optimizes offline between batches. RLT updates from its online replay. Record executed simulator steps for RECAP experience collection and for RLT warmup and actor rollouts separately. The comparison script reports the observed budgets and the number of identical initial observation hashes in each pair. Report the final scores at the budgets actually used in the experiment.
 
 ## Policy variants
 
