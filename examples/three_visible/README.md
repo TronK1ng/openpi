@@ -12,13 +12,26 @@ A RECAP development run fit and reloaded a value head on 1,125 real frames from 
 
 ## Formal held-out evaluation
 
-The π₀.₅ SFT policy completed all 24 held-out trials with zero complete three-object sequences. Two trials settled the first object, seven ended with an order violation, and seventeen reached the 650-step limit. The evaluation matched all 24 video hashes and telemetry archives. [Audited SFT summary](evidence/formal_sft_summary.json)
+All four arms completed the same 24 held-out trials. The scripted expert completed all 24. Each pair in the comparison has 24 matching initial observation hashes.
 
-The formal RECAP policy completed all 24 held-out trials with 0 complete sequences. 1 trial settled the first object, 5 ended with an order violation, and 19 reached the 650-step limit. All 24 video hashes and telemetry archives matched. [Audited RECAP summary](evidence/formal_recap_summary.json)
+| Policy | Full sequences | Trials reaching 1 / 2 / 3 ordered placements | Order violations | Step limits |
+| --- | ---: | ---: | ---: | ---: |
+| π₀.₅ SFT | 0/24 | 2 / 0 / 0 | 7 | 17 |
+| RECAP | 0/24 | 1 / 0 / 0 | 5 | 19 |
+| RLT actor | 0/24 | 1 / 0 / 0 | 5 | 19 |
+| RLT frozen SFT reference | 0/24 | 1 / 0 / 0 | 4 | 20 |
 
-The formal RLT run is in progress. The RECAP value checkpoint reloaded successfully after 1,830 updates. Its 58,281 mixed frames have 23,312 positive labels and 34,969 negative labels. RLT fitted its token on 1,800 real demonstration prefixes, and an online actor optimizer step sampled actor-generated replay. [Verified post-training inputs](evidence/formal_posttraining_inputs.json)
+The audit matched video hashes and telemetry archives for all 96 evaluation episodes. [Formal comparison](evidence/formal_comparison.json) · [SFT summary](evidence/formal_sft_summary.json) · [RECAP summary](evidence/formal_recap_summary.json)
 
-The recorded run uses 60 autonomous RECAP episodes and 60 demonstrations, followed by 1,000 LoRA updates with batch size 8 and condition dropout 0.3. RLT uses a 60-frame prefix stride, three token epochs, and 160 online training episodes. It runs the PyTorch backend with two frozen-policy warm-up episodes, 100 warm-up updates, batch size 16, and five updates per executed online action chunk. The evidence file gives the effective settings and the separate reset seed ranges.
+RECAP used 60 autonomous episodes and 60 expert demonstrations, followed by 1,000 LoRA updates with batch size 8 and condition dropout 0.3. The value checkpoint reloaded after 1,830 updates. Its 58,281 mixed frames had 23,312 positive labels and 34,969 negative labels.
+
+RLT fitted its token on 1,800 demonstration prefixes at a 60-frame stride for three epochs. Its PyTorch learner used two frozen-policy warmup episodes, 100 warmup updates, batch size 16, and five updates per executed online action chunk. All 160 RLT training episodes received zero sparse full-task reward. RECAP recorded 27,900 post-training interaction steps and RLT recorded 90,104. These are the observed training budgets. [Verified post-training inputs](evidence/formal_posttraining_inputs.json)
+
+### Resuming an interrupted RLT run
+
+An OpenPI GPU memory allocation failure interrupted the original RLT job after 123 completed episodes. The recovery replay reconstructed the learner from those episodes. It matched 3,525 actor action chunks element by element and matched the logged metrics for 17,725 updates with zero observed error. The continuation started at training seed 8440123 and completed the remaining 37 episodes. The interaction totals cover completed episodes recorded in the replay ledger.
+
+Run [the reconstruction utility](rebuild_formal_rlt_learner.py) with the original CPU backend, two PyTorch threads, and the original run directory. It checks the source and token hashes, replays exploration calls and updates in order, and saves a verified checkpoint with replay and both random-number generator states. Use [the continuation utility](resume_rlt_state.py) to generate a driver from the same `run_rlt_online.py` source. Keep its training flags and panels, pass `--resume-source` and `--resume-directory`, and choose a fresh `--output`. The driver saves a periodic checkpoint every eight completed episodes during continuation.
 
 ## Task and evaluation
 
